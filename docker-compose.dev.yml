@@ -1,0 +1,27 @@
+# Development override for docker-compose
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./src:/app/src
+      - ./package.json:/app/package.json
+      - ./package-lock.json:/app/package-lock.json
+      - /app/node_modules  # Prevent overwriting node_modules
+    environment:
+      - NODE_ENV=development
+      - LOG_LEVEL=debug
+    command: ["npm", "run", "dev"]
+    ports:
+      - "3000:3000"
+      - "9229:9229"  # Node.js debugger port
+
+  # Include development tools
+  redis-commander:
+    profiles: []  # Always include in dev
+
+  pgadmin:
+    profiles: []  # Always include in dev
